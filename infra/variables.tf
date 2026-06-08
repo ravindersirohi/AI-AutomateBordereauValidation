@@ -8,7 +8,7 @@ variable "region" {
 
 variable "app" {
   description = "Enter the name of the app (lower case characters only)"
-  default     = "shared"
+  default     = "bordereau-mrc-validation"
 }
 
 variable "environment" {
