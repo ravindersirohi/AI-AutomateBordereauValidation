@@ -1,4 +1,4 @@
-name: "Source build and deploy"
+name: "Source build"
 on:
   workflow_dispatch:
   push:
@@ -74,5 +74,6 @@ jobs:
             -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/${{ github.repository }}/environments/${{ env.ENVIRONMENT }}/variables/LATEST_IMAGE_TAG \
             -d "{\"value\":\"${{ steps.vars.outputs.tag }}\"}"
+
 
     
