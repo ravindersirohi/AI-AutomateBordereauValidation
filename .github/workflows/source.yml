@@ -42,25 +42,25 @@ jobs:
         run: |
             DATE=$(date +'%Y%m%d')
             SEQ=$(printf "%03d" $GITHUB_RUN_NUMBER)
-            IMAGE_TAG="$DATE.$SEQ"
-            echo "tag=$IMAGE_TAG" >> $GITHUB_OUTPUT
+            TAG="$DATE.$SEQ"
+            echo "tag=$TAG" >> $GITHUB_OUTPUT
 
       - name: Build Docker image
         run: |
-            docker build -t $ECR_REPOSITORY:$IMAGE_TAG .
+            docker build -t $ECR_REPOSITORY:${{ steps.vars.outputs.tag }} .
 
       - name: Tag Docker image
         run: |
-            docker tag $ECR_REPOSITORY:$IMAGE_TAG \
-            ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:$IMAGE_TAG
+            docker tag $ECR_REPOSITORY:${{ steps.vars.outputs.tag }} \
+            ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ steps.vars.outputs.tag }}
 
       - name: Push Docker image to ECR
         run: |
             docker push \
-            ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:$IMAGE_TAG
+            ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ steps.vars.outputs.tag }}
 
       - name: Output image URI
         run: |
             echo "Image pushed:"
-            echo "${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:$IMAGE_TAG"
+            echo "${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ steps.vars.outputs.tag }}"
     
