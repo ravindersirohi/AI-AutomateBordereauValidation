@@ -1,4 +1,4 @@
-name: "Source action"
+name: "Source build and deploy"
 on:
   workflow_dispatch:
   push:
@@ -66,6 +66,11 @@ jobs:
         run: |
             echo "Image pushed:"
             echo "${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ steps.vars.outputs.tag }}"
+
+      - name: Install GitHub CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gh
 
       - name: Update environment variable with latest image tag
         run: |
