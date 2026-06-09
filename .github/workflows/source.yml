@@ -15,7 +15,6 @@ env:
   SOURCE_LOG: INFO
   AWS_REGION: ${{ secrets.AWS_REGION }}
   ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
-  IMAGE_TAG: "latest"
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -37,6 +36,14 @@ jobs:
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Generate image tag
+        id: vars
+        run: |
+            DATE=$(date +'%Y%m%d')
+            SEQ=$(printf "%03d" $GITHUB_RUN_NUMBER)
+            IMAGE_TAG="$DATE.$SEQ"
+            echo "tag=$IMAGE_TAG" >> $GITHUB_OUTPUT
 
       - name: Build Docker image
         run: |
