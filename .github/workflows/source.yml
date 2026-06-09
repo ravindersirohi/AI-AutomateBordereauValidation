@@ -69,7 +69,7 @@ jobs:
       - name: Force ECS service to redeploy
         run: |
           aws ecs update-service \
-            --cluster ecs-cluster-${APP}-${ENVIRONMENT} \
-            --service ecs-service-${APP}-${ENVIRONMENT} \
+            --cluster ecs-bordereau-mrc-validation-sbx \
+            --service ecs-service-ecs-bordereau-mrc-validation-sbx \
             --force-new-deployment
     
