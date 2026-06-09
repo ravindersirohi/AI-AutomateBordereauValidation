@@ -80,3 +80,25 @@ resource "aws_ecs_task_definition" "fargate" {
     region     = var.region
   })
 }
+
+resource "aws_ecs_service" "main" {
+  name            = "ecs-service-${var.app}-${var.environment}"
+  cluster         = aws_ecs_cluster.main.id
+  task_definition = aws_ecs_task_definition.fargate.arn
+  launch_type     = "FARGATE"
+  desired_count   = 1
+
+  network_configuration {
+    subnets         = aws_subnet.private[*].id
+    security_groups = [aws_security_group.ecs.id]
+    assign_public_ip = false
+  }
+
+  deployment_minimum_healthy_percent = 50
+  deployment_maximum_percent         = 200
+
+  propagate_tags = "SERVICE"
+
+  tags = local.tags
+}
+
