@@ -66,18 +66,10 @@ jobs:
             echo "Image pushed:"
             echo "${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ steps.vars.outputs.tag }}"
 
-      - name: Render new ECS task definition
-        id: render-task
-        uses: aws-actions/amazon-ecs-render-task-definition@v1
-        with:
-          task-definition: infra/ecs_task_defination.json
-          container-name: ecs-task-bordereau-mrc-validation-sbx-container
-          image: ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ steps.vars.outputs.tag }}
-          
-      - name: Deploy to ECS
-        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
-        with:
-          task-definition: ${{ steps.render-task.outputs.task-definition }}
-          service: ecs-service-bordereau-mrc-validation-sbx
-          cluster: ecs-bordereau-mrc-validation-sbx
-          wait-for-service-stability: true
+      - name: Force ECS service to redeploy
+        run: |
+          aws ecs update-service \
+            --cluster ecs-bordereau-mrc-validation-sbx \
+            --service ecs-service-ecs-bordereau-mrc-validation-sbx \
+            --force-new-deployment
+    
