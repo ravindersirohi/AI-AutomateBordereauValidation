@@ -70,7 +70,7 @@ jobs:
         id: render-task
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
-          task-definition: ../../infra/ecs_task_defination.json
+          task-definition: infra/ecs_task_defination.json
           container-name: ecs-task-${{ env.APP }}-${{ env.ENVIRONMENT }}-container
           image: ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ steps.vars.outputs.tag }}
 
