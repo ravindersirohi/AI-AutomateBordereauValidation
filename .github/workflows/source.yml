@@ -14,7 +14,7 @@ permissions:
 env:
   SOURCE_LOG: INFO
   AWS_REGION: ${{ secrets.AWS_REGION }}
-  ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
+  ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}/ValidateBordereauAndMRC
   IMAGE_TAG: "latest"
 jobs:
   deploy:
