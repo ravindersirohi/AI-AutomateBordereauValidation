@@ -74,7 +74,7 @@ resource "aws_ecs_task_definition" "fargate" {
 
   container_definitions = templatefile("${path.module}/ecs_task_defination.json", {
     account_id = data.aws_caller_identity.current.account_id
-    image      = "${aws_ecr_repository.main.repository_url}:${var.image_tag}"
+    image      = "${aws_ecr_repository.ecr.repository_url}:${var.image_tag}"
     log_group  = aws_cloudwatch_log_group.ecs.name
     family     = "ecs-task-${var.app}-${var.environment}"
     region     = var.region
