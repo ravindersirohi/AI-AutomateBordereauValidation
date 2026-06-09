@@ -66,10 +66,8 @@ jobs:
             echo "Image pushed:"
             echo "${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ steps.vars.outputs.tag }}"
 
-      - name: Force ECS service to redeploy
-        run: |
-          aws ecs update-service \
-            --cluster ecs-bordereau-mrc-validation-sbx \
-            --service ecs-service-bordereau-mrc-validation-sbx \
-            --force-new-deployment
+      - name: Call Infra Pipeline
+        uses: ./.github/workflows/infra.yml
+        with:
+          image_tag: ${{ steps.vars.outputs.tag }}
     

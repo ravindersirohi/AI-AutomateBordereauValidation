@@ -15,3 +15,8 @@ variable "environment" {
   description = "Enter the name of the environment (lower case characters only) e.g. dev, sbx, prd"
   default     = "sbx"
 }
+
+variable "image_tag" {
+  type    = string
+  default = "dummy"
+}
