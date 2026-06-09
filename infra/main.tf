@@ -67,14 +67,14 @@ resource "aws_ecs_task_definition" "fargate" {
   requires_compatibilities = ["FARGATE"]
   cpu                      = "512"
   memory                   = "1024"
-  tags = local.tags
+  tags                     = local.tags
 
   execution_role_arn = aws_iam_role.ecs_execution.arn
   task_role_arn      = aws_iam_role.ecs_task.arn
 
   container_definitions = templatefile("${path.module}/ecs_task_defination.json", {
     account_id = data.aws_caller_identity.current.account_id
-    image      = "dummy" # GitHub Actions overrides this
+    image      = "dummy"
     log_group  = aws_cloudwatch_log_group.ecs.name
     family     = "ecs-task-${var.app}-${var.environment}"
     region     = var.region

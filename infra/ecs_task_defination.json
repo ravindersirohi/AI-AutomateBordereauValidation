@@ -1,12 +1,4 @@
-{
-  "family": "${family}",
-  "networkMode": "awsvpc",
-  "requiresCompatibilities": ["FARGATE"],
-  "cpu": "256",
-  "memory": "512",
-  "executionRoleArn": "arn:aws:iam::${account_id}:role/ecsTaskExecutionRole",
-  "taskRoleArn": "arn:aws:iam::${account_id}:role/ecsTaskRole",
-  "containerDefinitions": [
+[
     {
       "name": "${family}-container",
       "image": "${image}",
@@ -21,4 +13,3 @@
       }
     }
   ]
-}
