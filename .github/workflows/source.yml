@@ -20,6 +20,7 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: sbx
     defaults:
       run:
         shell: bash
@@ -66,8 +67,12 @@ jobs:
             echo "Image pushed:"
             echo "${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ steps.vars.outputs.tag }}"
 
-      - name: Call Infra Pipeline
-        uses: ./.github/workflows/infra.yml
-        with:
-          image_tag: ${{ steps.vars.outputs.tag }}
+      - name: Update environment variable with latest image tag
+        run: |
+          gh api \
+            -X PUT \
+            repos/${{ github.repository }}/environments/${{ env.ENVIRONMENT }}/variables/LATEST_IMAGE_TAG \
+            -f value="${{ steps.vars.outputs.tag }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     
