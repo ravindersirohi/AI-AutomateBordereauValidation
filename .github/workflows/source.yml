@@ -70,6 +70,6 @@ jobs:
         run: |
           aws ecs update-service \
             --cluster ecs-bordereau-mrc-validation-sbx \
-            --service ecs-service-ecs-bordereau-mrc-validation-sbx \
+            --service ecs-service-bordereau-mrc-validation-sbx \
             --force-new-deployment
     
