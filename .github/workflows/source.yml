@@ -66,19 +66,10 @@ jobs:
             echo "Image pushed:"
             echo "${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ steps.vars.outputs.tag }}"
 
-      - name: Render new ECS task definition
-        id: render-task
-        uses: aws-actions/amazon-ecs-render-task-definition@v1
-        with:
-          task-definition: infra/ecs_task_defination.json
-          container-name: ecs-task-${{ env.APP }}-${{ env.ENVIRONMENT }}-container
-          image: ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${{ steps.vars.outputs.tag }}
-
-      - name: Deploy ECS task definition
-        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
-        with:
-          task-definition: ${{ steps.render-task.outputs.task-definition }}
-          service: ecs-service-${{ env.APP }}-${{ env.ENVIRONMENT }}
-          cluster: ecs-cluster-${{ env.APP }}-${{ env.ENVIRONMENT }}
-          wait-for-service-stability: true
+      - name: Force ECS service to redeploy
+        run: |
+          aws ecs update-service \
+            --cluster ecs-cluster-${APP}-${ENVIRONMENT} \
+            --service ecs-service-${APP}-${ENVIRONMENT} \
+            --force-new-deployment
     
