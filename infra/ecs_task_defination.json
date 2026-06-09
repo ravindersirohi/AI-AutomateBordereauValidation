@@ -1,0 +1,24 @@
+{
+  "family": "${family}",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::${account_id}:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::${account_id}:role/ecsTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "${family}-container",
+      "image": "${image}",
+      "essential": true,
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "${log_group}",
+          "awslogs-region": "${region}",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

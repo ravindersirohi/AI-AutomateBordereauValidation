@@ -61,33 +61,22 @@ resource "aws_iam_role" "ecs_task" {
 }
 
 # ECS Task Definition (Fargate)
-# resource "aws_ecs_task_definition" "fargate" {
-#   family                   = "ecs-task-${var.app}-${var.environment}"
-#   network_mode             = "awsvpc"
-#   requires_compatibilities = ["FARGATE"]
-#   cpu                      = "512"
-#   memory                   = "1024"
-#   tags = local.tags
+resource "aws_ecs_task_definition" "fargate" {
+  family                   = "ecs-task-${var.app}-${var.environment}"
+  network_mode             = "awsvpc"
+  requires_compatibilities = ["FARGATE"]
+  cpu                      = "512"
+  memory                   = "1024"
+  tags = local.tags
 
-#   execution_role_arn = aws_iam_role.ecs_execution.arn
-#   task_role_arn      = aws_iam_role.ecs_task.arn
+  execution_role_arn = aws_iam_role.ecs_execution.arn
+  task_role_arn      = aws_iam_role.ecs_task.arn
 
-#   container_definitions = jsonencode([
-#     {
-#       name      = "validator"
-#       image     = "${data.aws_caller_identity.current.account_id}.dkr.ecr.${var.region}.amazonaws.com/<IMAGE_NAME>:latest"
-#       essential = true
-#       environment = [
-#         { name = "ENV", value = var.environment }
-#       ]
-#       logConfiguration = {
-#         logDriver = "awslogs",
-#         options = {
-#           awslogs-group         = aws_cloudwatch_log_group.ecs.name
-#           awslogs-region        = var.region
-#           awslogs-stream-prefix = "ecs"
-#         }
-#       }
-#     }
-#   ])
-# }
+  container_definitions = templatefile("${path.module}/ecs_task_defination.json", {
+    account_id = data.aws_caller_identity.current.account_id
+    image      = "dummy" # GitHub Actions overrides this
+    log_group  = aws_cloudwatch_log_group.ecs.name
+    family     = "ecs-task-${var.app}-${var.environment}"
+    region     = var.region
+  })
+}
