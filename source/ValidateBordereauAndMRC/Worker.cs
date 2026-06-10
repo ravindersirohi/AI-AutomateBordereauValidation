@@ -1,94 +1,97 @@
-using Amazon;
-using Amazon.S3;
-using Amazon.S3.Model;
 
-namespace ValidateBordereauAndMRC
+namespace ValidateBordereauAndMRC;
+
+public class Worker : BackgroundService
 {
-    public class Worker : BackgroundService
+    private readonly ILogger<Worker> _logger;
+    private readonly IAmazonS3 _s3Client;
+    private readonly LLMService _llm;
+    public Worker(ILogger<Worker> logger, LLMService llm)
     {
-        private readonly ILogger<Worker> _logger;
-        private readonly IAmazonS3 _s3Client;
-        public Worker(ILogger<Worker> logger)
-        {
-            _logger = logger;
-            _s3Client = new AmazonS3Client(RegionEndpoint.EUWest2);
-        }
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-        {
-            var bucket = Environment.GetEnvironmentVariable("S3_BUCKET");
-            var key = Environment.GetEnvironmentVariable("S3_OBJECT_KEY");
+        _logger = logger;
+        _llm = llm;
+        _s3Client = new AmazonS3Client(RegionEndpoint.EUWest2);
 
-            _logger.LogInformation($"Bucket={bucket}, Key={key}");
+    }
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var bucket = Environment.GetEnvironmentVariable("S3_BUCKET");
+        var key = Environment.GetEnvironmentVariable("S3_OBJECT_KEY");
 
-            if ((string.IsNullOrWhiteSpace(bucket) || string.IsNullOrWhiteSpace(key)))
-            {
-                _logger.LogWarning("No S3 event data provided. Exiting.");
-            }
-            else
-            {
-                await HandleAsync(bucket, key);
-            }
-        }
+        _logger.LogInformation($"Bucket={bucket}, Key={key}");
 
-        public async Task HandleAsync(string bucket, string key)
+        if ((string.IsNullOrWhiteSpace(bucket) || string.IsNullOrWhiteSpace(key)))
+            _logger.LogWarning("No S3 event data provided. Exiting.");
+        else
+            await HandleAsync(bucket, key);
+
+    }
+    private async Task HandleAsync(string bucket, string key)
+    {
+        try
         {
             _logger.LogInformation($"Processing file: {bucket}/{key}");
 
-            bool isValid = false;
+            // Run your validation logic
 
-            try
-            {
-                // Run your validation logic
-                isValid = await ValidateBordereauAsync(bucket, key);
+            var csv = await LoadCsvFromS3(bucket, key);
 
-                // Move file based on validation result
-                await MoveFileAsync(bucket, key, isValid);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Validation failed unexpectedly");
+            var result = await _llm.ValidateBordereauAsync(csv);
 
-                // Move to failed folder
-                await MoveFileAsync(bucket, key, false);
-            }
+            // Move file based on validation result
+            await MoveFileAsync(bucket, key, result.IsValid);
         }
-
-        public async Task MoveFileAsync(string bucket, string sourceKey, bool isSuccess)
+        catch (Exception ex)
         {
-            var destinationPrefix = isSuccess ? "bordereau/processed/" : "bordereau/failed/";
-            var fileName = Path.GetFileName(sourceKey);
-            var destinationKey = $"{destinationPrefix}{fileName}";
+            _logger.LogError(ex, "Validation failed unexpectedly");
 
-            // 1. Copy the file
-            var copyRequest = new CopyObjectRequest
-            {
-                SourceBucket = bucket,
-                SourceKey = sourceKey,
-                DestinationBucket = bucket,
-                DestinationKey = destinationKey
-            };
-
-            await _s3Client.CopyObjectAsync(copyRequest);
-
-            // 2. Delete the original
-            var deleteRequest = new DeleteObjectRequest
-            {
-                BucketName = bucket,
-                Key = sourceKey
-            };
-
-            await _s3Client.DeleteObjectAsync(deleteRequest);
-
-            _logger.LogInformation($"Moved file from {sourceKey} → {destinationKey}");
+            // Move to failed folder
+            await MoveFileAsync(bucket, key, false);
         }
+    }
 
-        public async Task<bool> ValidateBordereauAsync(string bucket, string sourceKey)
+    private async Task MoveFileAsync(string bucket, string sourceKey, bool isSuccess)
+    {
+        var destinationPrefix = isSuccess ? "bordereau/processed/" : "bordereau/failed/";
+        var fileName = Path.GetFileName(sourceKey);
+        var destinationKey = $"{destinationPrefix}{fileName}";
+
+        // 1. Copy the file
+        var copyRequest = new CopyObjectRequest
         {
-            _logger.LogInformation($"ValidateBordereau from {bucket}!");
+            SourceBucket = bucket,
+            SourceKey = sourceKey,
+            DestinationBucket = bucket,
+            DestinationKey = destinationKey
+        };
 
-            //TODO
+        await _s3Client.CopyObjectAsync(copyRequest);
 
-            return true;
-        }
+        // 2. Delete the original
+        var deleteRequest = new DeleteObjectRequest
+        {
+            BucketName = bucket,
+            Key = sourceKey
+        };
+
+        await _s3Client.DeleteObjectAsync(deleteRequest);
+
+        _logger.LogInformation($"Moved file from {sourceKey} → {destinationKey}");
+    }
+
+    private async Task<string> LoadCsvFromS3(string bucket, string key)
+    {
+        using var response = await _s3Client.GetObjectAsync(bucket, key);
+
+        using var stream = response.ResponseStream;
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+
+        var csv = await reader.ReadToEndAsync();
+
+        // Normalise line endings and remove BOM if present
+        csv = csv.Replace("\r\n", "\n").Replace("\r", "\n");
+        csv = csv.Trim('\uFEFF'); // remove BOM
+
+        return csv;
     }
 }
