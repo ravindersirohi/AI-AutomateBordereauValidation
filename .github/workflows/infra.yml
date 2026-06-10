@@ -99,7 +99,13 @@ jobs:
             </details>
 
             *Pushed by: @${{ github.actor }}, Action: \`${{ github.event_name }}\`*`;
+            const pr = context.payload.pull_request?.number;
 
+            if (!pr) {
+              console.log("No PR context — skipping PR comment");
+              return;
+            }
+              
             github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
