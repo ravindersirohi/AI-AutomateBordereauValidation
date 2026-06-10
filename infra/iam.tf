@@ -93,7 +93,9 @@ resource "aws_iam_role_policy" "ecs_task_s3" {
         Action = [
           "s3:ListBucket"
         ],
-        Resource = aws_s3_bucket.bordereau_mrc.arn
+        Resource = [
+          aws_s3_bucket.bordereau_mrc.arn
+        ]
       }
     ]
   })
