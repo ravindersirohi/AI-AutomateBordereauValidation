@@ -15,28 +15,18 @@ namespace ValidateBordereauAndMRC
         }
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            while (!stoppingToken.IsCancellationRequested)
+            var bucket = Environment.GetEnvironmentVariable("S3_BUCKET");
+            var key = Environment.GetEnvironmentVariable("S3_OBJECT_KEY");
+
+            _logger.LogInformation($"Bucket={bucket}, Key={key}");
+
+            if ((string.IsNullOrWhiteSpace(bucket) || string.IsNullOrWhiteSpace(key)))
             {
-                if (_logger.IsEnabled(LogLevel.Information))
-                {
-                    _logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
-                }
-
-                var bucket = Environment.GetEnvironmentVariable("S3_BUCKET");
-                var key = Environment.GetEnvironmentVariable("S3_OBJECT_KEY");
-
-                _logger.LogInformation($"Bucket={bucket}, Key={key}");
-
-                if (!(string.IsNullOrWhiteSpace(bucket) || string.IsNullOrWhiteSpace(key)))
-                {
-                    await HandleAsync(bucket, key);
-                }
-                else
-                {
-                    _logger.LogInformation("bucket or key is null or empty!");
-                } 
-
-                await Task.Delay(10000, stoppingToken);
+                _logger.LogWarning("No S3 event data provided. Exiting.");
+            }
+            else
+            {
+                await HandleAsync(bucket, key);
             }
         }
 
