@@ -66,7 +66,7 @@ jobs:
 
       - name: Terraform Plan
         id: plan
-        run: terraform plan -no-color
+        run: terraform plan -no-color -var="image_tag=${{ steps.latest.outputs.latest_tag || 'dummy' }}
         if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master')
         continue-on-error: true
 
@@ -105,7 +105,7 @@ jobs:
               console.log("No PR context — skipping PR comment");
               return;
             }
-              
+
             github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
