@@ -28,7 +28,13 @@ namespace ValidateBordereauAndMRC
                 _logger.LogInformation($"Bucket={bucket}, Key={key}");
 
                 if (!(string.IsNullOrWhiteSpace(bucket) || string.IsNullOrWhiteSpace(key)))
+                {
                     await HandleAsync(bucket, key);
+                }
+                else
+                {
+                    _logger.LogInformation("bucket or key is null or empty!");
+                } 
 
                 await Task.Delay(10000, stoppingToken);
             }
