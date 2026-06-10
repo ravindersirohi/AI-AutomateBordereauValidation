@@ -63,12 +63,4 @@ resource "aws_security_group" "ecs" {
 
 }
 
-resource "aws_vpc_endpoint" "bedrock_runtime" {
-  vpc_id             = aws_vpc.main.id
-  service_name       = "com.amazonaws.${var.region}.bedrock-runtime"
-  vpc_endpoint_type  = "Interface"
-  subnet_ids         = aws_subnet.private[*].id
-  security_group_ids = [aws_security_group.vpc_endpoints.id]
-}
-
 
