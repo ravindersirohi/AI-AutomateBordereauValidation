@@ -20,6 +20,7 @@ permissions:
 env:
   TF_LOG: INFO
   AWS_REGION: ${{ secrets.AWS_REGION }}
+  ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -37,7 +38,17 @@ jobs:
           role-to-assume: ${{ secrets.AWS_INFRA_ROLE }}
           aws-region: ${{ secrets.AWS_REGION }}
           role-session-name: GitHub-OIDC-TERRAFORM
-      
+          
+      - name: Get latest image tag from ECR
+        id: latest
+        run: |
+          LATEST=$(aws ecr list-images \
+            --repository-name $ECR_REPOSITORY \
+            --filter tagStatus=TAGGED \
+            --query 'imageIds[*].imageTag' \
+            --output text | tr '\t' '\n' | sort -r | head -n 1)
+
+          echo "latest_tag=$LATEST" >> $GITHUB_OUTPUT
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v2
