@@ -27,39 +27,6 @@ resource "aws_cloudwatch_log_group" "ecs" {
   tags              = local.tags
 }
 
-# ECS Task Execution Role
-resource "aws_iam_role" "ecs_execution" {
-  name = "ecs-execution-role-${var.app}-${var.environment}"
-  tags = local.tags
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17",
-    Statement = [{
-      Effect    = "Allow",
-      Principal = { Service = "ecs-tasks.amazonaws.com" },
-      Action    = "sts:AssumeRole"
-    }]
-  })
-}
-
-resource "aws_iam_role_policy_attachment" "ecs_execution_policy" {
-  role       = aws_iam_role.ecs_execution.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
-}
-
-# ECS Task Role (extend with S3/ECR/etc as needed)
-resource "aws_iam_role" "ecs_task" {
-  name = "ecs-task-role-${var.app}-${var.environment}"
-  tags = local.tags
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17",
-    Statement = [{
-      Effect    = "Allow",
-      Principal = { Service = "ecs-tasks.amazonaws.com" },
-      Action    = "sts:AssumeRole"
-    }]
-  })
-}
-
 # ECS Task Definition (Fargate)
 resource "aws_ecs_task_definition" "fargate" {
   family                   = "ecs-task-${var.app}-${var.environment}"
