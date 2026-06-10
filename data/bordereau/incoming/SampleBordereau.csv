@@ -1,0 +1,11 @@
+RiskReference,InsuredName,InceptionDate,ExpiryDate,Premium,Currency,SumInsured,ClassOfBusiness,Country,Status,BrokerReference,BinderReference,Underwriter,LineSize,Comments
+RISK-001,Acme Manufacturing Ltd,2024-01-01,2024-12-31,12500,GBP,5000000,Property,UK,Bound,BRK-1001,BND-2024-001,John Smith,100,OK
+RISK-002,Blue Ocean Logistics,2024-02-15,2025-02-14,8900,GBP,2500000,Marine Cargo,UK,Bound,BRK-1002,BND-2024-001,John Smith,75,Missing postcode
+RISK-003,Sunrise Hotels Group,2024-03-01,2025-02-28,15000,USD,10000000,Property,USA,Bound,BRK-1003,BND-2024-002,Sarah Lee,100,Premium mismatch vs schedule
+RISK-004,GreenTech Energy PLC,2024-01-10,2024-12-31,0,GBP,15000000,Energy,UK,Declined,BRK-1004,BND-2024-003,Michael Chan,0,Declined risk
+RISK-005,Metro Retail Stores,2024-04-01,2025-03-31,11250,GBP,3000000,Property,UK,Bound,BRK-1005,BND-2024-001,John Smith,100,OK
+RISK-006,Northwind Traders,2024-05-01,2025-04-30,7800,EUR,2000000,Liability,DE,Bound,BRK-1006,BND-2024-004,Sarah Lee,60,Missing TIV
+RISK-007,Contoso Pharmaceuticals,2024-06-01,2025-05-31,22000,GBP,8000000,Life Science,UK,Bound,BRK-1007,BND-2024-005,Michael Chan,100,OK
+RISK-008,Fabrikam Construction,2024-02-01,2025-01-31,13400,GBP,6000000,Construction,UK,Bound,BRK-1008,BND-2024-002,Sarah Lee,80,Inconsistent inception date
+RISK-009,Adventure Travel Co,2024-03-15,2025-03-14,5600,GBP,1500000,Travel,UK,Bound,BRK-1009,BND-2024-006,John Smith,50,OK
+RISK-010,Red Planet Aerospace,2024-01-01,2024-12-31,45000,USD,50000000,Aviation,USA,Bound,BRK-1010,BND-2024-007,Michael Chan,100,High-risk class
