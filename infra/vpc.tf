@@ -46,3 +46,21 @@ output "public_subnet_id" {
   value = aws_subnet.public.id
 }
 
+# Security Group for ECS tasks
+resource "aws_security_group" "ecs" {
+  name        = "ecs-sg-${var.app}-${var.environment}"
+  description = "${var.app} ECS security group"
+  vpc_id      = aws_vpc.main.id
+  tags        = local.tags
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+
+}
+
+
