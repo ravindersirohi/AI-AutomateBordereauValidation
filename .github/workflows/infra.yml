@@ -15,9 +15,11 @@ env:
   TF_LOG: INFO
   AWS_REGION: ${{ secrets.AWS_REGION }}
   ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
+  ENVIRONMENT: sbx
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: sbx
     defaults:
       run:
         shell: bash
