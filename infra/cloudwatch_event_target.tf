@@ -18,21 +18,24 @@ resource "aws_cloudwatch_event_target" "bordereau_ecs_target" {
     task_count = 1
   }
 
-  input = jsonencode({
-    containerOverrides = [{
-      name = "ecs-task-${var.app}-${var.environment}-container"
-      environment = [
-        {
-          name  = "S3_OBJECT_KEY"
-          value = "$.detail.object.key"
-        },
-        {
-          name  = "S3_BUCKET"
-          value = aws_s3_bucket.bordereau_mrc.bucket
-        }
-      ]
-    }]
-  })
+  input_transformer {
+    input_paths = {
+      s3key    = "$.detail.object.key"
+      s3bucket = "$.detail.bucket.name"
+    }
+
+    input_template = <<EOF
+    {
+      "containerOverrides": [{
+        "name": "ecs-task-${var.app}-${var.environment}-container",
+        "environment": [
+          { "name": "S3_OBJECT_KEY", "value": "<s3key>" },
+          { "name": "S3_BUCKET", "value": "<s3bucket>" }
+        ]
+      }]
+    }
+    EOF
+  }
 }
 
 resource "aws_cloudwatch_event_target" "mrc_ecs_target" {
@@ -55,20 +58,23 @@ resource "aws_cloudwatch_event_target" "mrc_ecs_target" {
     task_count = 1
   }
 
-  input = jsonencode({
-    containerOverrides = [{
-      name = "ecs-task-${var.app}-${var.environment}-container"
-      environment = [
-        {
-          name  = "S3_OBJECT_KEY"
-          value = "$.detail.object.key"
-        },
-        {
-          name  = "S3_BUCKET"
-          value = aws_s3_bucket.bordereau_mrc.bucket
-        }
-      ]
-    }]
-  })
+  input_transformer {
+    input_paths = {
+      s3key    = "$.detail.object.key"
+      s3bucket = "$.detail.bucket.name"
+    }
+
+    input_template = <<EOF
+    {
+      "containerOverrides": [{
+        "name": "ecs-task-${var.app}-${var.environment}-container",
+        "environment": [
+          { "name": "S3_OBJECT_KEY", "value": "<s3key>" },
+          { "name": "S3_BUCKET", "value": "<s3bucket>" }
+        ]
+      }]
+    }
+    EOF
+  }
 
 }
