@@ -1,5 +1,6 @@
 using Amazon;
 using Amazon.S3;
+using Amazon.S3.Model;
 
 namespace ValidateBordereauAndMRC
 {
@@ -26,8 +27,64 @@ namespace ValidateBordereauAndMRC
 
                 _logger.LogInformation($"Bucket={bucket}, Key={key}");
 
+                if (!string.IsNullOrWhiteSpace(bucket) && !string.IsNullOrWhiteSpace(key))
+                    await HandleAsync(bucket, key);
+
                 await Task.Delay(10000, stoppingToken);
             }
         }
+
+        public async Task HandleAsync(string bucket, string key)
+        {
+            _logger.LogInformation($"Processing file: {bucket}/{key}");
+
+            bool isValid = false;
+
+            try
+            {
+                // Run your validation logic
+                isValid = true; //await ValidateBordereauAsync(bucket, key);
+
+                // Move file based on validation result
+                await MoveFileAsync(bucket, key, isValid);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Validation failed unexpectedly");
+
+                // Move to failed folder
+                await MoveFileAsync(bucket, key, false);
+            }
+        }
+
+        public async Task MoveFileAsync(string bucket, string sourceKey, bool isSuccess)
+        {
+            var destinationPrefix = isSuccess ? "bordereau/processed/" : "bordereau/failed/";
+            var fileName = Path.GetFileName(sourceKey);
+            var destinationKey = $"{destinationPrefix}{fileName}";
+
+            // 1. Copy the file
+            var copyRequest = new CopyObjectRequest
+            {
+                SourceBucket = bucket,
+                SourceKey = sourceKey,
+                DestinationBucket = bucket,
+                DestinationKey = destinationKey
+            };
+
+            await _s3Client.CopyObjectAsync(copyRequest);
+
+            // 2. Delete the original
+            var deleteRequest = new DeleteObjectRequest
+            {
+                BucketName = bucket,
+                Key = sourceKey
+            };
+
+            await _s3Client.DeleteObjectAsync(deleteRequest);
+
+            _logger.LogInformation($"Moved file from {sourceKey} → {destinationKey}");
+        }
+
     }
 }
