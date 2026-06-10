@@ -53,15 +53,21 @@ resource "aws_iam_role_policy" "eventbridge_to_ecs_policy" {
     Statement = [
       {
         Effect = "Allow",
-        Action = [
-          "ecs:RunTask",
-          "iam:PassRole"
-        ],
-        Resource = "*"
+        Action = "ecs:RunTask",
+        Resource = aws_ecs_task_definition.fargate.arn
+      },
+      {
+        Effect = "Allow",
+        Action = "iam:PassRole",
+        Resource = [
+          aws_iam_role.ecs_execution.arn,
+          aws_iam_role.ecs_task.arn
+        ]
       }
     ]
   })
 }
+
 
 resource "aws_iam_role_policy" "ecs_task_s3" {
   role = aws_iam_role.ecs_task.id
@@ -73,7 +79,9 @@ resource "aws_iam_role_policy" "ecs_task_s3" {
         Effect = "Allow",
         Action = [
           "s3:GetObject",
-          "s3:PutObject"
+          "s3:PutObject",
+          "s3:CopyObject",
+          "s3:DeleteObject"
         ],
         Resource = [
           "${aws_s3_bucket.bordereau_mrc.arn}/bordereau/*",
