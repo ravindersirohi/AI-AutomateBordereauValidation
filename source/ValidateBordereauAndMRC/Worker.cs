@@ -27,7 +27,7 @@ namespace ValidateBordereauAndMRC
 
                 _logger.LogInformation($"Bucket={bucket}, Key={key}");
 
-                if (!string.IsNullOrWhiteSpace(bucket) && !string.IsNullOrWhiteSpace(key))
+                if (!(string.IsNullOrWhiteSpace(bucket) || string.IsNullOrWhiteSpace(key)))
                     await HandleAsync(bucket, key);
 
                 await Task.Delay(10000, stoppingToken);
@@ -43,7 +43,7 @@ namespace ValidateBordereauAndMRC
             try
             {
                 // Run your validation logic
-                isValid = true; //await ValidateBordereauAsync(bucket, key);
+                isValid = await ValidateBordereauAsync(bucket, key);
 
                 // Move file based on validation result
                 await MoveFileAsync(bucket, key, isValid);
@@ -86,5 +86,13 @@ namespace ValidateBordereauAndMRC
             _logger.LogInformation($"Moved file from {sourceKey} → {destinationKey}");
         }
 
+        public async Task<bool> ValidateBordereauAsync(string bucket, string sourceKey)
+        {
+            _logger.LogInformation($"ValidateBordereau from {bucket}!");
+
+            //TODO
+
+            return true;
+        }
     }
 }

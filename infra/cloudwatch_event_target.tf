@@ -10,8 +10,8 @@ resource "aws_cloudwatch_event_target" "bordereau_ecs_target" {
     launch_type         = "FARGATE"
 
     network_configuration {
-      subnets         = aws_subnet.public[*].id
-      security_groups = [aws_security_group.ecs.id]
+      subnets          = aws_subnet.public[*].id
+      security_groups  = [aws_security_group.ecs.id]
       assign_public_ip = true
     }
 
@@ -47,8 +47,8 @@ resource "aws_cloudwatch_event_target" "mrc_ecs_target" {
     launch_type         = "FARGATE"
 
     network_configuration {
-      subnets         = aws_subnet.public[*].id
-      security_groups = [aws_security_group.ecs.id]
+      subnets          = aws_subnet.public[*].id
+      security_groups  = [aws_security_group.ecs.id]
       assign_public_ip = true
     }
 

@@ -52,8 +52,8 @@ resource "aws_iam_role_policy" "eventbridge_to_ecs_policy" {
     Version = "2012-10-17",
     Statement = [
       {
-        Effect = "Allow",
-        Action = "ecs:RunTask",
+        Effect   = "Allow",
+        Action   = "ecs:RunTask",
         Resource = aws_ecs_task_definition.fargate.arn
       },
       {
@@ -86,6 +86,15 @@ resource "aws_iam_role_policy" "ecs_task_s3" {
         Resource = [
           "${aws_s3_bucket.bordereau_mrc.arn}/bordereau/*",
           "${aws_s3_bucket.bordereau_mrc.arn}/mrc/*"
+        ]
+      },
+      {
+        Effect = "Allow",
+        Action = [
+          "s3:ListBucket"
+        ],
+        Resource = [
+          aws_s3_bucket.bordereau_mrc.arn
         ]
       }
     ]
