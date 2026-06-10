@@ -3,22 +3,6 @@ resource "aws_ecs_cluster" "main" {
   tags = local.tags
 }
 
-# Security Group for ECS tasks
-resource "aws_security_group" "ecs" {
-  name        = "ecs-sg-${var.app}-${var.environment}"
-  description = "${var.app} ECS security group"
-  vpc_id      = aws_vpc.main.id
-  tags        = local.tags
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-
-}
 
 # CloudWatch Logs
 resource "aws_cloudwatch_log_group" "ecs" {
@@ -44,6 +28,26 @@ resource "aws_ecs_task_definition" "fargate" {
       name      = "ecs-task-${var.app}-${var.environment}-container"
       image     = "${aws_ecr_repository.ecr.repository_url}:${var.image_tag}"
       essential = true
+
+      environment = [
+        {
+          name  = "BEDROCK_MODEL_ID"
+          value = "anthropic.claude-3-5-haiku-20241022-v1:0"
+        },
+        {
+          name  = "BEDROCK_MAX_TOKENS"
+          value = "2048"
+        },
+        {
+          name  = "BEDROCK_TEMPERATURE"
+          value = "0.0"
+        },
+        {
+          name  = "BEDROCK_CHUNK_SIZE"
+          value = "300"
+        }
+      ]
+
       logConfiguration = {
         logDriver = "awslogs"
         options = {
