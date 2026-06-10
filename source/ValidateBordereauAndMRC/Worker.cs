@@ -24,7 +24,7 @@ namespace ValidateBordereauAndMRC
                 var bucket = Environment.GetEnvironmentVariable("S3_BUCKET");
                 var key = Environment.GetEnvironmentVariable("S3_OBJECT_KEY");
 
-                _logger.LogInformation("Configs : {bucket} {key}", bucket, key);
+                _logger.LogInformation($"Bucket={bucket}, Key={key}");
 
                 await Task.Delay(10000, stoppingToken);
             }
