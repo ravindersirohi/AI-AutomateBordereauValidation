@@ -52,8 +52,8 @@ resource "aws_iam_role_policy" "eventbridge_to_ecs_policy" {
     Version = "2012-10-17",
     Statement = [
       {
-        Effect = "Allow",
-        Action = "ecs:RunTask",
+        Effect   = "Allow",
+        Action   = "ecs:RunTask",
         Resource = aws_ecs_task_definition.fargate.arn
       },
       {
