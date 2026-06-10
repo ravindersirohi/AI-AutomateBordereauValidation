@@ -61,7 +61,7 @@ resource "aws_cloudwatch_event_rule" "bordereau_upload" {
       },
       "object" : {
         "key" : [{
-          "prefix" : "bordereau/incoming/"
+          "prefix" : "bordereau/incoming"
         }]
       }
     }
@@ -81,7 +81,7 @@ resource "aws_cloudwatch_event_rule" "mrc_upload" {
       },
       "object" : {
         "key" : [{
-          "prefix" : "mrc/incoming/"
+          "prefix" : "mrc/incoming"
         }]
       }
     }
