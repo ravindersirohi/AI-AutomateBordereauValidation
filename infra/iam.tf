@@ -87,6 +87,13 @@ resource "aws_iam_role_policy" "ecs_task_s3" {
           "${aws_s3_bucket.bordereau_mrc.arn}/bordereau/*",
           "${aws_s3_bucket.bordereau_mrc.arn}/mrc/*"
         ]
+      },
+      {
+        Effect = "Allow",
+        Action = [
+          "s3:ListBucket"
+        ],
+        Resource = aws_s3_bucket.bordereau_mrc.arn
       }
     ]
   })
