@@ -1,0 +1,5 @@
+RiskReference,InsuredName,InceptionDate,ExpiryDate,Premium,Currency,SumInsured,ClassOfBusiness,Country,Status,BrokerReference,BinderReference,Underwriter,LineSize,Comments
+RISK-001,Acme Manufacturing Ltd,2024-01-01,2024-12-31,12500,GBP,5000000,Property,UK,Bound,BRK-1001,BND-2024-001,John Smith,100,OK
+RISK-002,Metro Retail Stores,2024-04-01,2025-03-31,11250,GBP,3000000,Property,UK,Bound,BRK-1005,BND-2024-001,John Smith,100,OK
+RISK-003,Contoso Pharmaceuticals,2024-06-01,2025-05-31,22000,GBP,8000000,Life Science,UK,Bound,BRK-1007,BND-2024-005,Michael Chan,100,OK
+RISK-004,Adventure Travel Co,2024-03-15,2025-03-14,5600,GBP,1500000,Travel,UK,Bound,BRK-1009,BND-2024-006,John Smith,50,OK
