@@ -12,8 +12,7 @@ public class LLMService
     {
         _bedrock = bedrock;
 
-        _modelId = Environment.GetEnvironmentVariable("BEDROCK_MODEL_ID")
-            ?? "anthropic.claude-3-5-haiku-20241022-v1:0";
+        _modelId = Environment.GetEnvironmentVariable("BEDROCK_MODEL_ID") ?? "anthropic.claude-3-5-haiku-20241022-v1:0";
 
         _maxTokens = int.Parse(Environment.GetEnvironmentVariable("BEDROCK_MAX_TOKENS") ?? "2048");
         _temperature = double.Parse(Environment.GetEnvironmentVariable("BEDROCK_TEMPERATURE") ?? "0.0");
