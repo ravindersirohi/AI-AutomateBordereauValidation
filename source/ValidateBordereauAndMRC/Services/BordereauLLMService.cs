@@ -13,10 +13,11 @@ public class BordereauLLMService
     {
         _logger = logger;
         _bedrock = bedrock;
-        _modelId = Environment.GetEnvironmentVariable("BEDROCK_MODEL_ID")!;
         _maxTokens = int.Parse(Environment.GetEnvironmentVariable("BEDROCK_MAX_TOKENS") ?? "2048");
         _temperature = double.Parse(Environment.GetEnvironmentVariable("BEDROCK_TEMPERATURE") ?? "0.0");
-        
+        _modelId = Environment.GetEnvironmentVariable("BEDROCK_INFERENCE_PROFILE_ARN")!;
+        if (string.IsNullOrWhiteSpace(_modelId))
+            throw new Exception("Missing BEDROCK_INFERENCE_PROFILE_ARN environment variable.");        
     }
 
     public async Task<BordereauResult> ValidateBordereauAsync(string csv)
@@ -69,6 +70,7 @@ Return JSON in this exact structure:
     {
         try
         {
+
             var escapedPrompt = Escape(prompt);
 
             var body = $@"
