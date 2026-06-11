@@ -15,6 +15,7 @@ env:
   TF_LOG: INFO
   AWS_REGION: ${{ secrets.AWS_REGION }}
   ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
+  BEDROCK_PROFILE_ARN: ${{ secrets.BEDROCK_PROFILE_ARN }}
   ENVIRONMENT: sbx
 jobs:
   deploy:
@@ -69,6 +70,8 @@ jobs:
       - name: Terraform Plan
         id: plan
         run: terraform plan -no-color -var="image_tag=${{ steps.latest.outputs.latest_tag || 'dummy' }}"
+        env:
+          TF_VAR_bedrock_profile_arn: ${{ env.BEDROCK_PROFILE_ARN }}
         if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master')
         continue-on-error: true
 
@@ -122,3 +125,5 @@ jobs:
       - name: Terraform Apply
         if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         run: terraform apply -auto-approve -input=false -var="image_tag=${{ steps.latest.outputs.latest_tag || 'dummy' }}"
+        env:
+          TF_VAR_bedrock_profile_arn: ${{ env.BEDROCK_PROFILE_ARN }}

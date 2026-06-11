@@ -15,9 +15,9 @@ public class BordereauLLMService
         _bedrock = bedrock;
         _maxTokens = int.Parse(Environment.GetEnvironmentVariable("BEDROCK_MAX_TOKENS") ?? "2048");
         _temperature = double.Parse(Environment.GetEnvironmentVariable("BEDROCK_TEMPERATURE") ?? "0.0");
-        _modelId = Environment.GetEnvironmentVariable("BEDROCK_INFERENCE_PROFILE_ARN")!;
+        _modelId = Environment.GetEnvironmentVariable("BEDROCK_PROFILE_ARN")!;
         if (string.IsNullOrWhiteSpace(_modelId))
-            throw new Exception("Missing BEDROCK_INFERENCE_PROFILE_ARN environment variable.");        
+            throw new Exception("Missing BEDROCK_PROFILE_ARN environment variable.");        
     }
 
     public async Task<BordereauResult> ValidateBordereauAsync(string csv)

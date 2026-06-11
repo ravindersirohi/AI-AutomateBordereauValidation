@@ -20,3 +20,8 @@ variable "image_tag" {
   type    = string
   default = "dummy"
 }
+
+variable "bedrock_profile_arn" {
+  type        = string
+  description = "Bedrock inference profile ARN for Anthropic model"
+}
