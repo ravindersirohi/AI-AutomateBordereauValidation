@@ -5,8 +5,8 @@ public class Worker : BackgroundService
 {
     private readonly ILogger<Worker> _logger;
     private readonly IAmazonS3 _s3Client;
-    private readonly LLMService _llm;
-    public Worker(ILogger<Worker> logger, LLMService llm)
+    private readonly BordereauLLMService _llm;
+    public Worker(ILogger<Worker> logger, BordereauLLMService llm)
     {
         _logger = logger;
         _llm = llm;
@@ -15,10 +15,11 @@ public class Worker : BackgroundService
     }
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+
         var bucket = Environment.GetEnvironmentVariable("S3_BUCKET");
         var key = Environment.GetEnvironmentVariable("S3_OBJECT_KEY");
 
-        _logger.LogInformation($"Bucket={bucket}, Key={key}");
+        _logger.LogInformation("Bucket={bucket}, Key={key}", bucket, key);
 
         if ((string.IsNullOrWhiteSpace(bucket) || string.IsNullOrWhiteSpace(key)))
             _logger.LogWarning("No S3 event data provided. Exiting.");
@@ -32,14 +33,26 @@ public class Worker : BackgroundService
         {
             _logger.LogInformation($"Processing file: {bucket}/{key}");
 
-            // Run your validation logic
-
             var csv = await LoadCsvFromS3(bucket, key);
 
+            // Run your validation logic
             var result = await _llm.ValidateBordereauAsync(csv);
 
             // Move file based on validation result
-            await MoveFileAsync(bucket, key, result.IsValid);
+            if (result.IsValid)
+            {
+                _logger.LogInformation("Validation success for {key}", key);
+                await MoveFileAsync(bucket, key, result.IsValid);
+            }
+            else
+            {
+                _logger.LogWarning("Invalid bordereau - {key}", key);
+
+                var rawResponse = JsonSerializer.Serialize(result)!;
+                await SaveErrorResultAsync(bucket, key, rawResponse);
+
+                await MoveFileAsync(bucket, key, result.IsValid);
+            }
         }
         catch (Exception ex)
         {
@@ -94,4 +107,21 @@ public class Worker : BackgroundService
 
         return csv;
     }
+
+    private async Task SaveErrorResultAsync(string bucket, string key, string rawResponse)
+    {
+
+        var fileName = Path.GetFileName(key);
+
+        var errorKey = $"bordereau/errors/{DateTime.UtcNow:yyyyMMdd}/{fileName}.json";
+        var putRequest = new PutObjectRequest
+        {
+            BucketName = bucket,
+            Key = errorKey,
+            ContentBody = rawResponse,
+            ContentType = "application/json"
+        };
+        await _s3Client.PutObjectAsync(putRequest);
+    }
+
 }
