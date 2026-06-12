@@ -1,10 +1,11 @@
-# Bordereau MRC Validation
+# Bordereau Validation
 
 Lightweight .NET worker service responsible for validating Bordereau files and generating structured, machine‑readable results for MRC processing
 
 ## Architecture Diagram
 
 High‑level architecture diagram showing the end‑to‑end Bordereau validation workflow enabled by Claude LLM on AWS Bedrock.
+
 ![Architecture](Architecture-BordereauxValidation.png)
 
 **Project Overview**
@@ -110,30 +111,9 @@ dotnet run --project source/ValidateBordereau/ValidateBordereau.csproj
 
 When the worker runs it will:
 - Fetch the CSV from `s3://<S3_BUCKET>/<S3_OBJECT_KEY>`
-- Run validation via the `BordereauLLMService`
+- Run validation via the `BordereauLLMService` which prepares the prompt and calls the Claud Hainku 4.5 model. 
 - If invalid, save a JSON error to `bordereau/errors/<YYYYMMDD>/<filename>.json` in the same bucket
 - Move the original CSV to `bordereau/processed/` (on success) or `bordereau/failed/` (on failure)
-
-**CI Example (GitHub Actions)**
-Save a file like `.github/workflows/ci.yml` to run build and basic validation on PRs:
-
-```yaml
-name: CI
-on: [push, pull_request]
-jobs:
-	build:
-		runs-on: ubuntu-latest
-		steps:
-			- uses: actions/checkout@v4
-			- name: Setup .NET
-				uses: actions/setup-dotnet@v4
-				with:
-					dotnet-version: '10.0.x'
-			- name: Restore & Build
-				run: dotnet build source/ValidateBordereau/ValidateBordereau.csproj --configuration Release
-			- name: Run unit tests
-				run: dotnet test
-```
 
 **Terraform / Infra notes**
 - The `infra/` directory contains Terraform code to provision AWS resources. Common variables to configure before `terraform apply`:
@@ -150,14 +130,47 @@ ecr_repository_name = "bordereau-validator"
 s3_tfstate_bucket = "my-terraform-state-bucket"
 ```
 
+Source code configurations to run locally via SSO:
+
+```
+{
+  "profiles": {
+    "ValidateBordereau": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "AWS_PROFILE": "YourAwsProfileName",
+        "AWS_REGION": "eu-west-2",
+        "S3_BUCKET": "s3-bucket-name",
+        "S3_OBJECT_KEY": "bordereau/incomming/BordereauSampleData.csv",
+        "BEDROCK_PROFILE_ARN": "BedrockProfileARN",
+        "BEDROCK_MAX_TOKENS": "2048",
+        "BEDROCK_TEMPERATURE": "0.0"
+      },
+      "dotnetRunMessages": true
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  },
+  "$schema": "https://json.schemastore.org/launchsettings.json"
+}
+```
+
 **Logging & Outputs**
 - Error files are JSON and written to `data/bordereau/errors/` by default in sample runs.
-- Logs are emitted to console; configure `appsettings.json` under `source/ValidateBordereauAndMRC` to change log level/output.
+- Logs are emitted to console; configure `appsettings.json` under `source/ValidateBordereau` to change log level/output.
 
 **S3 flow summary**
 - Input: worker expects `S3_BUCKET` and `S3_OBJECT_KEY` env vars (usually from an event bridge or Lambda trigger in production).
 - Error output: `bordereau/errors/<YYYYMMDD>/<filename>.json`.
 - File movement: original file is copied to either `bordereau/processed/` or `bordereau/failed/` and the original deleted.
+
+## References
+
+- [AWS Elastic Container Service Documentation](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html)
+- [AWS Amazon CloudWatch Documentation](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html)
+- [Terraform Documentation](https://developer.hashicorp.com/terraform)
 
 **Contact**
 - Repository maintainer: check the project owner or your team contact.
