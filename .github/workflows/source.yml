@@ -24,7 +24,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: source/ValidateBordereauAndMRC
+        working-directory: source/ValidateBordereau
     steps:
       - name: Git checkout
         uses: actions/checkout@v3
