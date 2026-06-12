@@ -163,4 +163,3 @@ s3_tfstate_bucket = "my-terraform-state-bucket"
 - Repository maintainer: check the project owner or your team contact.
 
 ---
-Generated README to help get started. If you want, I can expand sections (detailed API usage, CI steps, or deployment examples).
