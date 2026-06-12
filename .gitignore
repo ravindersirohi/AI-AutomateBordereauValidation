@@ -1,0 +1,61 @@
+# Repository-level ignores for Bordereau-MRC-Validation
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+**/bin/
+**/obj/
+*.log
+*.vspscc
+*.vssscc
+
+# NuGet
+**/packages/*
+*.nupkg
+
+# Test results / coverage
+TestResults/
+coverage.*
+*.trx
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+*.tfvars.json
+
+# AWS / credentials / secrets
+.aws/
+secrets.json
+appsettings.*
+.env
+.env.*
+
+# Docker
+**/docker-compose.override.yml
+
+# Node
+node_modules/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Misc
+*.log
+*.cache
+*-lock.json

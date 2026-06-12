@@ -1,5 +1,5 @@
 ﻿
-namespace ValidateBordereauAndMRC.Models;
+namespace ValidateBordereau.Models;
 
 public class BordereauResult
 {

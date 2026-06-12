@@ -1,17 +1,25 @@
 
-namespace ValidateBordereauAndMRC;
+using ValidateBordereau.Services;
+
+namespace ValidateBordereau;
 
 public class Worker : BackgroundService
 {
     private readonly ILogger<Worker> _logger;
     private readonly IAmazonS3 _s3Client;
-    private readonly BordereauLLMService _llm;
-    public Worker(ILogger<Worker> logger, BordereauLLMService llm)
+    private readonly IBordereauLLMService _llm;
+
+    // Production constructor: will create a real S3 client when none provided
+    public Worker(ILogger<Worker> logger, IBordereauLLMService llm) : this(logger, llm, null)
+    {
+    }
+
+    // Testable constructor: allows injecting a fake IAmazonS3
+    public Worker(ILogger<Worker> logger, IBordereauLLMService llm, IAmazonS3? s3Client)
     {
         _logger = logger;
         _llm = llm;
-        _s3Client = new AmazonS3Client(RegionEndpoint.EUWest2);
-
+        _s3Client = s3Client ?? new AmazonS3Client(RegionEndpoint.EUWest2);
     }
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -26,6 +34,12 @@ public class Worker : BackgroundService
         else
             await HandleAsync(bucket, key);
 
+    }
+
+    // Public helper for tests: run a single validation cycle for the given bucket/key
+    public async Task RunOnceAsync(string bucket, string key)
+    {
+        await HandleAsync(bucket, key);
     }
     private async Task HandleAsync(string bucket, string key)
     {

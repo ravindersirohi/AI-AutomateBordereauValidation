@@ -1,7 +1,7 @@
 ﻿
-namespace ValidateBordereauAndMRC.Models;
+namespace ValidateBordereau.Models;
 
-public class RowWarning
+public class RowError
 {
     public int Row { get; set; }
     public string Field { get; set; }

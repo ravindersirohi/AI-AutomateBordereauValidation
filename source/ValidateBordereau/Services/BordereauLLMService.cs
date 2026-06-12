@@ -1,17 +1,17 @@
 ﻿
-namespace ValidateBordereauAndMRC.Services;
+namespace ValidateBordereau.Services;
 
-public class BordereauLLMService
+public class BordereauLLMService : IBordereauLLMService
 {
-    private readonly ILogger<Worker> _logger;
+  private readonly ILogger<BordereauLLMService> _logger;
     private readonly IAmazonBedrockRuntime _bedrock;
     private readonly string _modelId;
     private readonly int _maxTokens;
     private readonly double _temperature;
 
-    public BordereauLLMService(ILogger<Worker> logger, IAmazonBedrockRuntime bedrock)
-    {
-        _logger = logger;
+  public BordereauLLMService(ILogger<BordereauLLMService> logger, IAmazonBedrockRuntime bedrock)
+  {
+    _logger = logger;
         _bedrock = bedrock;
         _maxTokens = int.Parse(Environment.GetEnvironmentVariable("BEDROCK_MAX_TOKENS") ?? "2048");
         _temperature = double.Parse(Environment.GetEnvironmentVariable("BEDROCK_TEMPERATURE") ?? "0.0");

@@ -1,5 +1,5 @@
 ﻿
-namespace ValidateBordereauAndMRC;
+namespace ValidateBordereau;
 
 public static class JsonSerializerDefaults
 {

@@ -1,0 +1,11 @@
+# Example terraform variables for infra deployment
+# Copy to terraform.tfvars and update values
+# IMPORTANT: Never commit your actual terraform.tfvars (secrets/credentials).
+# This example is safe to commit; copy it to `terraform.tfvars` and keep that file out of git.
+
+aws_region = "eu-west-1"
+ecr_repository_name = "bordereau-validator"
+s3_tfstate_bucket = "my-terraform-state-bucket"
+
+# Optional: the S3 bucket used by the worker to read incoming bordereau files
+s3_input_bucket = "my-bordereau-bucket"
