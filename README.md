@@ -1,12 +1,24 @@
 # Bordereau Validation
 
-Lightweight .NET worker service responsible for validating Bordereau files and generating structured, machine‑readable results for MRC processing
+A lightweight **LLM‑powered worker service** (using **Claude Haiku 4.5 on AWS Bedrock**) running on **AWS ECS Fargate**.  
+It automatically **validates bordereau files** uploaded to **Amazon S3** and generates a **structured response message** with **machine‑readable outputs** suitable for downstream **MRC and contract processing**.
 
 ## Architecture Diagram
 
-High‑level architecture diagram showing the end‑to‑end Bordereau validation workflow enabled by Claude LLM on AWS Bedrock.
+High‑level architecture diagram showing the end‑to‑end **Bordereau Validation Workflow** powered by the **Claude Haiku 4.5 LLM on AWS Bedrock**.
 
 ![Architecture](Architecture-BordereauxValidation.png)
+
+
+The `workflow` includes:
+- **Amazon S3** as the ingestion point for incoming bordereau files.
+- **Amazon EventBridge** to route file‑created events into the validation pipeline.
+- **AWS ECS Fargate** running a lightweight LLM‑powered worker service.
+- **AWS Bedrock (Claude Haiku 4.5)** for semantic validation, header mapping, and structured error generation.
+- **Deterministic validation logic** executed within the worker container.
+- **Structured validation results** written back to S3 for downstream consumption.
+- **Failed or invalid files** automatically moved to a dedicated **error output** location in S3 for review and reprocessing.
+- **EventBridge events** emitted for validation status updates and downstream MRC/contract processing workflows.
 
 **Project Overview**
 - **Purpose:** Validate Bordereau CSV rows via LLM, emit row-level errors/warnings, and produce JSON error outputs for downstream processing.
@@ -130,7 +142,7 @@ ecr_repository_name = "bordereau-validator"
 s3_tfstate_bucket = "my-terraform-state-bucket"
 ```
 
-Source code configurations to run locally via SSO:
+AWS `SSO‑based local profile configuration` that enables secure , ephemeral authentication for local debugging while eliminating the need for static access keys:
 
 ```
 {
@@ -156,6 +168,19 @@ Source code configurations to run locally via SSO:
   "$schema": "https://json.schemastore.org/launchsettings.json"
 }
 ```
+
+## CI/CD and Infrastructure Provisioning
+
+The platform uses **GitHub Actions** for continuous integration and deployment, with automated pipelines for building, testing, and deploying the ECS worker service.  
+Infrastructure is provisioned and managed using **Terraform**, ensuring consistent, repeatable, and version‑controlled AWS environments.
+
+The CI/CD workflow includes:
+- Building and scanning container images
+- Publishing images to Amazon ECR
+- Applying Terraform plans for infrastructure updates
+- Deploying new ECS task definitions to the Fargate service
+- Running post‑deployment validation checks
+
 
 **Logging & Outputs**
 - Error files are JSON and written to `data/bordereau/errors/` by default in sample runs.
