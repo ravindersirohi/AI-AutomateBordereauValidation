@@ -8,14 +8,14 @@ High‑level architecture diagram showing the end‑to‑end Bordereau validatio
 ![Architecture](Architecture-BordereauxValidation.png)
 
 **Project Overview**
-- **Purpose:** Validate Bordereau CSV rows, emit row-level errors/warnings, and produce JSON error outputs for downstream processing.
+- **Purpose:** Validate Bordereau CSV rows via LLM, emit row-level errors/warnings, and produce JSON error outputs for downstream processing.
 - **Language:** C# (.NET 10)
 - **Repo layout:** See the Project Structure section.
 
 **Requirements**
 - **.NET SDK:** 10.0 or later
 - **Docker:** optional (for container builds)
-- **Terraform / AWS CLI:** optional (for infra in infra/)
+- **Terraform / AWS CLI:** 1.6+
 
 **Quick Start (local)**
 1. Restore and build the worker:
@@ -158,15 +158,6 @@ s3_tfstate_bucket = "my-terraform-state-bucket"
 - Input: worker expects `S3_BUCKET` and `S3_OBJECT_KEY` env vars (usually from an event bridge or Lambda trigger in production).
 - Error output: `bordereau/errors/<YYYYMMDD>/<filename>.json`.
 - File movement: original file is copied to either `bordereau/processed/` or `bordereau/failed/` and the original deleted.
-
-**Next steps I can help with**
-- Add a concrete CLI argument reference by extracting option names from `Program.cs`.
-- Add CI step to run a sample validation and verify output file contents.
-- Generate a sample `terraform.tfvars.example` in `infra/`.
-
-
-**Contributing**
-- Open an issue or pull request describing the change. Keep changes focused and include tests or sample inputs when possible.
 
 **Contact**
 - Repository maintainer: check the project owner or your team contact.
