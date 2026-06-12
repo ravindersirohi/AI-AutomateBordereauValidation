@@ -2,6 +2,11 @@
 
 Lightweight .NET worker to validate Bordereau CSV files and produce structured results for MRC processing.
 
+## Architecture Diagram
+
+High-level architecture diagram of the Bordereau validation automation via Claud LLM on AWS BedRock.
+![Architecture](Architecture-BordereauxValidation.png)
+
 **Project Overview**
 - **Purpose:** Validate Bordereau CSV rows, emit row-level errors/warnings, and produce JSON error outputs for downstream processing.
 - **Language:** C# (.NET 10)
