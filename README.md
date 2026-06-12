@@ -1,10 +1,10 @@
 # Bordereau MRC Validation
 
-Lightweight .NET worker to validate Bordereau CSV files and produce structured results for MRC processing.
+Lightweight .NET worker service responsible for validating Bordereau files and generating structured, machine‑readable results for MRC processing
 
 ## Architecture Diagram
 
-High-level architecture diagram of the Bordereau validation automation via Claud LLM on AWS BedRock.
+High‑level architecture diagram showing the end‑to‑end Bordereau validation workflow enabled by Claude LLM on AWS Bedrock.
 ![Architecture](Architecture-BordereauxValidation.png)
 
 **Project Overview**
@@ -21,22 +21,22 @@ High-level architecture diagram of the Bordereau validation automation via Claud
 1. Restore and build the worker:
 
 ```bash
-dotnet build source/ValidateBordereauAndMRC/ValidateBordereauAndMRC.csproj
+dotnet build source/ValidateBordereau/ValidateBordereau.csproj
 ```
 
 2. Run the worker from the project folder:
 
 ```bash
-dotnet run --project source/ValidateBordereauAndMRC/ValidateBordereauAndMRC.csproj
+dotnet run --project source/ValidateBordereau/ValidateBordereau.csproj
 ```
 
 3. Sample input files are in the data folder. Use the files in [data/incoming](data/incoming) or [data/bordereau/incoming](data/bordereau/incoming) to exercise validation.
 
 **Docker (optional)**
-- Build the image from the `source/ValidateBordereauAndMRC` folder:
+- Build the image from the `source/ValidateBordereau` folder:
 
 ```bash
-docker build -t bordereau-validator:latest -f source/ValidateBordereauAndMRC/Dockerfile source/ValidateBordereauAndMRC
+docker build -t bordereau-validator:latest -f source/ValidateBordereau/Dockerfile source/ValidateBordereau
 ```
 
 **Infrastructure**
@@ -97,7 +97,7 @@ Linux/macOS (bash):
 ```bash
 export S3_BUCKET=my-bucket
 export S3_OBJECT_KEY=bordereau/incoming/BordereauInvalidSample.csv
-dotnet run --project source/ValidateBordereauAndMRC/ValidateBordereauAndMRC.csproj
+dotnet run --project source/ValidateBordereau/ValidateBordereau.csproj
 ```
 
 Windows PowerShell:
@@ -105,7 +105,7 @@ Windows PowerShell:
 ```powershell
 $env:S3_BUCKET = "my-bucket"
 $env:S3_OBJECT_KEY = "bordereau/incoming/BordereauInvalidSample.csv"
-dotnet run --project source/ValidateBordereauAndMRC/ValidateBordereauAndMRC.csproj
+dotnet run --project source/ValidateBordereau/ValidateBordereau.csproj
 ```
 
 When the worker runs it will:
@@ -130,7 +130,7 @@ jobs:
 				with:
 					dotnet-version: '10.0.x'
 			- name: Restore & Build
-				run: dotnet build source/ValidateBordereauAndMRC/ValidateBordereauAndMRC.csproj --configuration Release
+				run: dotnet build source/ValidateBordereau/ValidateBordereau.csproj --configuration Release
 			- name: Run unit tests
 				run: dotnet test
 ```
